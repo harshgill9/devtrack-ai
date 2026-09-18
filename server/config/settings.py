@@ -57,6 +57,9 @@ INSTALLED_APPS = [
     'resumes',
     'dashboard',
     'common',
+    'analytics',
+    'ai',
+    'notifications',
 ]
 
 MIDDLEWARE = [

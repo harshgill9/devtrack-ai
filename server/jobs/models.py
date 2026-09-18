@@ -30,6 +30,8 @@ class Job(models.Model):
 
     job_url = models.URLField(blank=True)
 
+    job_description = models.TextField(blank=True)
+
     notes = models.TextField(blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)

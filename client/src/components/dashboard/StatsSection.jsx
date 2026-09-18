@@ -1,63 +1,101 @@
 import { useEffect, useState } from "react";
+
+import {
+  Briefcase,
+  CheckCircle,
+  Users,
+  FileText,
+  XCircle,
+  Award,
+} from "lucide-react";
+
 import StatCard from "./StatCard";
-import { getJobs, getResumes } from "../../services/dashboardService";
+import { getDashboardStats } from "../../services/dashboardService";
 
 export default function StatsSection() {
-  const [jobs, setJobs] = useState([]);
-  const [resumes, setResumes] = useState([]);
+  const [statsData, setStatsData] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const loadData = async () => {
+    const loadDashboard = async () => {
       try {
-        const jobsData = await getJobs();
-        const resumesData = await getResumes();
-
-        setJobs(jobsData);
-        setResumes(resumesData);
+        const data = await getDashboardStats();
+        setStatsData(data);
       } catch (error) {
         console.error("Dashboard Error:", error);
+      } finally {
+        setLoading(false);
       }
     };
 
-    loadData();
+    loadDashboard();
   }, []);
 
-  const appliedCount = jobs.filter(
-    (job) => job.status === "Applied"
-  ).length;
+  if (loading) {
+    return (
+      <div className="text-center py-10 text-gray-500">
+        Loading dashboard...
+      </div>
+    );
+  }
 
-  const interviewCount = jobs.filter(
-    (job) => job.status === "Interview"
-  ).length;
+  if (!statsData) {
+    return (
+      <div className="text-center py-10 text-red-500">
+        Failed to load dashboard data.
+      </div>
+    );
+  }
 
   const stats = [
     {
       title: "Total Jobs",
-      value: jobs.length,
+      value: statsData.total_jobs ?? 0,
       color: "bg-blue-600",
+      icon: Briefcase,
     },
     {
       title: "Applied",
-      value: appliedCount,
+      value: statsData.applied ?? 0,
       color: "bg-green-600",
+      icon: CheckCircle,
     },
     {
       title: "Interviews",
-      value: interviewCount,
-      color: "bg-yellow-600",
+      value: statsData.interview ?? 0,
+      color: "bg-yellow-500",
+      icon: Users,
+    },
+    {
+      title: "Offers",
+      value: statsData.offer ?? 0,
+      color: "bg-purple-600",
+      icon: Award,
+    },
+    {
+      title: "Rejected",
+      value: statsData.rejected ?? 0,
+      color: "bg-red-600",
+      icon: XCircle,
     },
     {
       title: "Resumes",
-      value: resumes.length,
-      color: "bg-purple-600",
+      value: statsData.total_resumes ?? 0,
+      color: "bg-indigo-600",
+      icon: FileText,
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-      {stats.map((item) => (
-        <StatCard key={item.title} {...item} />
-      ))}
+    <div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {stats.map((item) => (
+          <StatCard
+            key={item.title}
+            {...item}
+          />
+        ))}
+      </div>
     </div>
   );
 }

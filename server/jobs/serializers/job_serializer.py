@@ -16,6 +16,7 @@ class JobSerializer(serializers.ModelSerializer):
             "notes",
             "created_at",
             "updated_at",
+            "job_description",
         ]
 
         read_only_fields = [

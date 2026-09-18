@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { loginUser } from "../../services/authService";
 
-export default function Login() {
+export default function Login({ onLoginSuccess }) {
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -30,13 +30,17 @@ export default function Login() {
       localStorage.setItem("access", data.access);
       localStorage.setItem("refresh", data.refresh);
 
-      alert("Login Successful!");
+      if (onLoginSuccess) {
+        await onLoginSuccess();
+      }
+
+      alert("Login Successful 🎉");
 
       navigate("/dashboard");
     } catch (error) {
       console.error(error);
 
-      alert("Invalid email or password");
+      alert("Invalid email or password ❌");
     } finally {
       setLoading(false);
     }

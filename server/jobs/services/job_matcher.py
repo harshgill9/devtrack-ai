@@ -1,48 +1,61 @@
+from decouple import config
+from google import genai
+import json
+
+
+client = genai.Client(
+    api_key=config("GEMINI_API_KEY")
+)
+
+
 def match_resume_with_job(resume_text, job_description):
-    resume_text = resume_text.lower()
-    job_description = job_description.lower()
 
-    skills = [
-        "python",
-        "django",
-        "react",
-        "node.js",
-        "javascript",
-        "html",
-        "css",
-        "sql",
-        "postgresql",
-        "mongodb",
-        "git",
-        "docker",
-        "aws",
-    ]
+    prompt = f"""
+You are an expert ATS resume analyzer and technical recruiter.
 
-    matched_skills = []
-    missing_skills = []
+Compare the following resume with the job description.
 
-    for skill in skills:
-        if skill in job_description:
-            if skill in resume_text:
-                matched_skills.append(skill)
-            else:
-                missing_skills.append(skill)
+RESUME:
+{resume_text}
 
-    total = len(matched_skills) + len(missing_skills)
+JOB DESCRIPTION:
+{job_description}
 
-    if total == 0:
-        score = 0
-    else:
-        score = round((len(matched_skills) / total) * 100)
+Return ONLY valid JSON.
 
-    recommendations = []
+Use exactly this structure:
 
-    for skill in missing_skills:
-        recommendations.append(f"Add or learn {skill}")
+{{
+    "match_score": 0,
+    "matched_skills": [],
+    "missing_skills": [],
+    "recommendations": [],
+    "summary": ""
+}}
 
-    return {
-        "match_score": score,
-        "matched_skills": matched_skills,
-        "missing_skills": missing_skills,
-        "recommendations": recommendations,
-    }
+Rules:
+
+1. match_score must be an integer between 0 and 100.
+2. matched_skills should contain skills found in both the resume and job description.
+3. missing_skills should contain important skills from the job description that are missing from the resume.
+4. recommendations should contain practical suggestions for improving the resume or skills.
+5. summary should briefly explain why the resume matches or does not match the job.
+6. Do not include markdown.
+7. Do not include explanations outside the JSON.
+"""
+
+    response = client.models.generate_content(
+        model="gemini-3.6-flash",
+        contents=prompt,
+    )
+
+    text = response.text.strip()
+
+    if text.startswith("```"):
+        text = (
+            text.replace("```json", "")
+            .replace("```", "")
+            .strip()
+        )
+
+    return json.loads(text)

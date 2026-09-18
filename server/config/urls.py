@@ -16,9 +16,13 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from django.conf import settings
+from django.conf.urls.static import static
+from rest_framework_simplejwt.views import TokenRefreshView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('api/auth/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
 
     # Authentication URLs
     path('api/auth/', include('accounts.urls.auth_urls')),
@@ -34,4 +38,19 @@ urlpatterns = [
 
     # Dashboard URLs
     path('api/dashboard/', include('dashboard.urls')),
+
+    # Analytics URLs
+    path('api/analytics/', include('analytics.urls')),
+
+    # AI URLs
+    path('api/ai/', include('ai.urls')),
+
+    # Notification URLs
+    path('api/notifications/', include('notifications.urls')),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(
+        settings.MEDIA_URL,
+        document_root=settings.MEDIA_ROOT
+    )
