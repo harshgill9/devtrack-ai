@@ -1,10 +1,10 @@
 from django.contrib.auth import get_user_model
 from django.db.models import Q
 
-from rest_framework import generics, permissions, serializers
-from rest_framework_simplejwt.views import TokenObtainPairView
-from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
-from rest_framework_simplejwt.exceptions import AuthenticationFailed
+from rest_framework import generics, permissions, serializers  # type: ignore[import-not-found]
+from rest_framework_simplejwt.views import TokenObtainPairView  # type: ignore[import-not-found]
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer  # type: ignore[import-not-found]
+from rest_framework_simplejwt.exceptions import AuthenticationFailed  # type: ignore[import-not-found]
 
 from accounts.serializers.auth_serializer import (
     RegisterSerializer,

@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { loginUser } from "../../services/authService";
@@ -56,7 +55,7 @@ export default function Login({ onLoginSuccess }) {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 px-4 py-10">
+    <div className="flex min-h-screen items-center justify-center bg-linear-to-br from-slate-950 via-blue-950 to-slate-900 px-4 py-10">
       <div className="w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl sm:p-9">
 
         <div className="mb-8 text-center">
