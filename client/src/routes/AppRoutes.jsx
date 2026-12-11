@@ -32,14 +32,22 @@ export default function AppRoutes() {
 
     useEffect(() => {
       const loadUser = async () => {
+        const token = localStorage.getItem("access");
+      
+        if (!token) {
+          setUser(null);
+          return;
+        }
+      
         try {
           const userData = await getCurrentUser();
           setUser(userData);
         } catch (error) {
           console.error("Failed to load current user:", error);
+          setUser(null);
         }
       };
-
+    
       loadUser();
     }, []);
 
